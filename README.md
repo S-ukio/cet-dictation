@@ -2,9 +2,9 @@
 
 一个为大学英语四六级（CET-4 / CET-6）听力备考设计的单词听写练习网页，内置英音/美音发音、乱序测试与随机百词测试。
 
-**在线使用** → [点击这里](https://pipitang233.github.io/cet-dictation/)
+**在线使用** → [点击这里](https://s-ukio.github.io/cet-dictation/)
 
-[![在线使用](https://img.shields.io/badge/GitHub%20Pages-在线使用-2ea043)](https://pipitang233.github.io/cet-dictation/)
+[![在线使用](https://img.shields.io/badge/GitHub%20Pages-在线使用-2ea043)](https://s-ukio.github.io/cet-dictation/)
 [![版本](https://img.shields.io/badge/version-v1.3-4493f8)]()
 [![CET4](https://img.shields.io/badge/CET4-7508%E8%AF%8D-3fb950)]()
 [![CET6](https://img.shields.io/badge/CET6-5651%E8%AF%8D-bc8cff)]()
