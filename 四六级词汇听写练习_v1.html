@@ -159,6 +159,47 @@ canvas{display:block;}
 .btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
 .btn-sm{padding:5px 12px;font-size:12px;}
 
+/* STUDY (看读模式) */
+.card-study{display:inline-block;margin-top:10px;font-size:11px;color:var(--purple);
+  border:1px solid var(--border2);border-radius:10px;padding:1px 9px;transition:all .15s;}
+.card-study:hover{border-color:var(--purple);background:rgba(188,140,255,.08);}
+.study-wrap{display:flex;flex-direction:column;height:100%;}
+.study-strip{display:flex;align-items:center;gap:12px;padding:0 20px;height:44px;position:relative;
+  flex-shrink:0;background:var(--bg2);border-bottom:1px solid var(--border);}
+.study-title{font-family:var(--mono);font-size:12px;color:var(--text);white-space:nowrap;}
+.study-pos{font-family:var(--mono);font-size:11px;color:var(--purple);white-space:nowrap;}
+.study-body{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:24px 20px;overflow-y:auto;}
+.study-card{width:100%;max-width:640px;background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:52px 36px;text-align:center;transition:border-color .2s,box-shadow .2s;}
+.study-card.speaking{border-color:var(--purple);
+  box-shadow:0 0 0 1px rgba(188,140,255,.18),0 8px 40px rgba(188,140,255,.06);}
+.study-word{font-family:var(--mono);font-size:46px;font-weight:700;line-height:1.25;word-break:break-word;}
+.study-type{display:inline-block;font-family:var(--mono);font-size:12px;color:var(--accent);
+  border:1px solid var(--border2);border-radius:10px;padding:1px 10px;margin-top:14px;}
+.study-mean{font-size:18px;color:var(--dim);margin-top:16px;line-height:1.7;}
+.study-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:24px;}
+.study-ctrl{background:var(--panel);border:1px solid var(--border2);color:var(--text);
+  width:44px;height:44px;border-radius:50%;font-size:16px;cursor:pointer;transition:all .15s;
+  display:inline-flex;align-items:center;justify-content:center;font-family:var(--sans);}
+.study-ctrl:hover{border-color:var(--accent);color:var(--accent);}
+.study-ctrl.play{width:58px;height:58px;font-size:20px;background:var(--accent);
+  border-color:var(--accent);color:#000;}
+.study-ctrl.play:hover{opacity:.85;color:#000;}
+.study-dwell{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:11px;color:var(--dim);}
+.study-hint{font-size:11px;color:var(--dim);margin-top:16px;font-family:var(--mono);text-align:center;}
+.study-done{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+  justify-content:center;background:var(--bg);z-index:5;text-align:center;padding:20px;}
+.study-done.on{display:flex;}
+.study-done .big{font-size:22px;font-weight:700;margin-top:10px;}
+.study-done-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px;}
+@media (max-width:640px){
+  .study-strip{gap:8px;padding:0 12px;}
+  .study-card{padding:34px 18px;}
+  .study-word{font-size:32px;}
+  .study-mean{font-size:15px;}
+}
+
 /* RESULTS */
 .res-wrap{max-width:700px;margin:0 auto;padding:32px 20px;}
 .res-top{text-align:center;margin-bottom:24px;}
@@ -329,6 +370,7 @@ canvas{display:block;}
             <div class="stats-subtitle" id="st-subtitle"></div>
           </div>
           <div style="display:flex;gap:8px;flex-shrink:0;margin-top:2px;">
+            <button class="btn btn-ghost" id="st-study-btn" title="自动逐词朗读、翻页看读">👁 看读</button>
             <button class="btn btn-ghost" id="st-shuffle-btn" title="本章单词随机打乱顺序听写">乱序测试 →</button>
             <button class="btn btn-primary" id="st-start-btn">开始听写 →</button>
           </div>
@@ -417,6 +459,54 @@ canvas{display:block;}
           <div class="dict-footer-info" id="d-footer-info">输入单词，按 Enter 跳下一格 · 跳过留空直接按 Enter</div>
           <button class="btn btn-ghost btn-sm" onclick="checkAll()" id="btn-check">批改</button>
           <button class="btn btn-primary btn-sm" onclick="finishDict()">完成 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDY (看读模式) -->
+    <div class="screen" id="sc-study">
+      <div class="study-wrap">
+        <div class="study-strip">
+          <button class="back-btn" onclick="studyBack()">← 返回</button>
+          <span class="study-title" id="study-chap"></span>
+          <span class="study-pos" id="study-pos"></span>
+          <div class="dict-strip-sep"></div>
+          <button class="audio-btn" id="study-btn-auto" onclick="toggleStudyAuto()" title="自动朗读并翻页（空格）">⏸<span class="ab-txt"> 暂停</span></button>
+          <button class="audio-btn" onclick="startStudy(studyChap,studyWords,{restart:true})" title="从头开始看读">↺<span class="ab-txt"> 从头</span></button>
+          <button class="audio-btn" onclick="studyToDictation()" title="切换到拼写/听写模式">✍<span class="ab-txt"> 拼写模式</span></button>
+        </div>
+        <div class="rail"><div class="rail-fill" id="study-rail"></div></div>
+        <div class="study-body">
+          <div class="study-card" id="study-card">
+            <div class="study-word" id="study-word"></div>
+            <div class="study-type" id="study-type"></div>
+            <div class="study-mean" id="study-mean"></div>
+          </div>
+          <div class="study-controls">
+            <button class="study-ctrl" onclick="studyJump(studyIdx-1)" title="上一个（←）">⏮</button>
+            <button class="study-ctrl play" onclick="studyReplay()" title="重读本词（R）">🔊</button>
+            <button class="study-ctrl" onclick="studyJump(studyIdx+1)" title="下一个（→）">⏭</button>
+          </div>
+          <div class="study-dwell">
+            <span>每词停留</span>
+            <div class="seg" id="seg-dwell">
+              <button type="button" data-v="2">2s</button>
+              <button type="button" data-v="3" class="on">3s</button>
+              <button type="button" data-v="5">5s</button>
+              <button type="button" data-v="8">8s</button>
+            </div>
+          </div>
+          <div class="study-hint" id="study-hint">空格 暂停/继续 · ← → 切换 · R 重读 · Esc 返回 · 完成后可切到拼写模式</div>
+          <div class="study-done" id="study-done">
+            <div style="font-size:44px;">🎉</div>
+            <div class="big" id="study-done-title">看读完成</div>
+            <div style="font-size:12px;color:var(--dim);margin-top:6px;" id="study-done-sub"></div>
+            <div class="study-done-actions">
+              <button class="btn btn-ghost" onclick="startStudy(studyChap,studyWords,{restart:true})">↺ 重新看读</button>
+              <button class="btn btn-primary" onclick="studyToDictation()">✍ 切换为拼写模式</button>
+              <button class="btn btn-ghost" onclick="toHome()">返回章节</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -571,8 +661,8 @@ function activateTab(id){
   if(el)el.classList.add('on');
 }
 
-function toHome(){stopBlock();renderHome();showScreen('home');activateTab('home');}
-function toWb(){renderWb();showScreen('wb');activateTab('wb');}
+function toHome(){stopBlock();stopStudyAll();renderHome();showScreen('home');activateTab('home');}
+function toWb(){stopBlock();stopStudyAll();renderWb();showScreen('wb');activateTab('wb');}
 
 // ── HOME ──
 
@@ -592,6 +682,7 @@ function renderHome(){
       <div class="card-name">🎲 随机百词</div>
       <div class="card-cnt">全词库随机 100 词 · ${rSessions.length?('已练 '+rSessions.length+' 次'):'未练'}</div>
       ${rBadge}
+      <div class="card-study" onclick="event.stopPropagation();studyRandom()">👁 先看读这 100 词</div>
     </div>
   </div>`;
   GROUPS.forEach(([label,fn])=>{
@@ -688,6 +779,7 @@ function openStats(chap){
   qs('#st-subtitle').textContent=`共 ${VOCAB[chap].length} 个单词 · 已练 ${sessions.length} 次`;
   qs('#st-start-btn').onclick=()=>startDict(chap);
   qs('#st-shuffle-btn').onclick=()=>startDict(chap,null,{shuffle:true});
+  qs('#st-study-btn').onclick=()=>startStudy(chap);
 
   // summary boxes
   if(sessions.length===0){
@@ -1188,10 +1280,157 @@ function closeModal(){
   modalSession=null;
 }
 
+// ── STUDY（看读模式）──
+// 自动逐词显示 + 朗读 + 翻页；看完可一键切换到拼写（听写）模式
+const STUDY_POS_KEY='cet_study_pos';
+let studyWords=[],studyIdx=0,studyChap=null,studyAuto=false,studyTimer=null,studySeq=0;
+
+function studyPosMap(){return getLS(STUDY_POS_KEY);}
+function studyKey(){return curVK+':'+(studyChap||'custom');}
+function stopStudyTimer(){if(studyTimer){clearTimeout(studyTimer);studyTimer=null;}}
+function stopStudyAll(){stopStudyTimer();studyAuto=false;studySeq++;stopSpeech();}
+
+function setStudyAuto(on){
+  studyAuto=on;
+  const btn=qs('#study-btn-auto');
+  if(btn){btn.textContent=on?'⏸':'▶';btn.classList.toggle('on',on);}
+  if(on){
+    studyStep();
+  }else{
+    stopStudyTimer();stopSpeech();
+    const card=qs('#study-card');if(card)card.classList.remove('speaking');
+  }
+}
+
+function startStudy(chap,words,opts){
+  stopBlock();
+  stopStudyAll();
+  studyChap=chap||null;
+  studyWords=(words&&words.length)?[...words]:(chap&&VOCAB[chap]?[...VOCAB[chap]]:[]);
+  if(!studyWords.length)return;
+  // 只有真实章节才记忆进度；随机百词每次都是新的一组
+  let pos=0;
+  const canResume=!!(studyChap&&VOCAB[studyChap])&&!(opts&&opts.restart);
+  if(canResume){
+    const saved=parseInt(studyPosMap()[studyKey()],10);
+    if(!isNaN(saved)&&saved>0&&saved<studyWords.length)pos=saved;
+  }
+  studyIdx=pos;
+  qs('#study-chap').textContent=studyChap==='R100'?'随机百词 · 看读':(studyChap?`章节 ${studyChap} · 看读`:'看读');
+  qs('#study-hint').textContent=pos>0
+    ?`已从第 ${pos+1} 词继续 · ← → 切换 · R 重读 · 空格 暂停 · Esc 返回`
+    :'空格 暂停/继续 · ← → 切换 · R 重读 · Esc 返回 · 完成后可切到拼写模式';
+  qs('#study-done').classList.remove('on');
+  const card=qs('#study-card');card.style.display='';card.classList.remove('speaking');
+  showScreen('study');
+  activateTab('home');
+  renderStudyCard();
+  setStudyAuto(true);
+}
+
+function renderStudyCard(){
+  const w=studyWords[studyIdx];
+  if(!w)return;
+  qs('#study-word').textContent=w.w||'';
+  const t=qs('#study-type');
+  t.textContent=w.t||'';
+  t.style.display=w.t?'inline-block':'none';
+  qs('#study-mean').textContent=w.m||'';
+  qs('#study-pos').textContent=`${studyIdx+1} / ${studyWords.length}`;
+  qs('#study-rail').style.width=((studyIdx+1)/studyWords.length*100)+'%';
+  if(studyChap&&VOCAB[studyChap]){
+    const m=studyPosMap();m[studyKey()]=studyIdx;setLS(STUDY_POS_KEY,m);
+  }
+}
+
+function studyPlayOnce(){
+  const w=studyWords[studyIdx];
+  if(!w)return studySeq;
+  stopSpeech();
+  const myId=++studySeq;
+  const card=qs('#study-card');
+  if(card)card.classList.add('speaking');
+  playWordAudio(w.w,null,()=>myId===studySeq).then(()=>{
+    if(myId===studySeq&&card)card.classList.remove('speaking');
+  });
+  return myId;
+}
+
+function studyStep(){
+  if(!studyAuto)return;
+  stopStudyTimer();
+  const myId=studyPlayOnce();
+  const dwell=Math.max(1,parseFloat(audioSettings.dwell)||3)*1000;
+  studyTimer=setTimeout(()=>{
+    if(myId!==studySeq||!studyAuto)return;
+    if(studyIdx>=studyWords.length-1){finishStudy();return;}
+    studyIdx++;
+    renderStudyCard();
+    studyStep();
+  },dwell);
+}
+
+function studyJump(i){
+  if(!studyWords.length)return;
+  studySeq++;
+  stopStudyTimer();
+  const n=Math.max(0,Math.min(studyWords.length-1,i));
+  qs('#study-done').classList.remove('on');
+  qs('#study-card').style.display='';
+  studyIdx=n;
+  renderStudyCard();
+  if(studyAuto)studyStep();else studyPlayOnce();
+}
+
+function studyReplay(){
+  if(!studyWords.length)return;
+  stopStudyTimer();
+  if(studyAuto)studyStep();else studyPlayOnce();
+}
+
+function toggleStudyAuto(){setStudyAuto(!studyAuto);}
+
+function finishStudy(){
+  stopStudyTimer();
+  studyAuto=false;
+  studySeq++;
+  const btn=qs('#study-btn-auto');
+  if(btn){btn.textContent='▶';btn.classList.remove('on');}
+  stopSpeech();
+  const card=qs('#study-card');if(card)card.classList.remove('speaking');
+  // 看完一轮后进度归零，下次从头开始
+  if(studyChap&&VOCAB[studyChap]){
+    const m=studyPosMap();m[studyKey()]=0;setLS(STUDY_POS_KEY,m);
+  }
+  qs('#study-done-sub').textContent=`共 ${studyWords.length} 词 · 已全部看过一遍，来拼写检验一下？`;
+  qs('#study-done').classList.add('on');
+}
+
+function studyBack(){
+  const chap=studyChap;
+  stopStudyAll();
+  if(chap&&VOCAB[chap])openStats(chap);else toHome();
+}
+
+function studyToDictation(){
+  const chap=studyChap,list=[...studyWords];
+  stopStudyAll();
+  qs('#study-done').classList.remove('on');
+  if(chap==='R100'&&list.length){startDict('R100',list,{shuffle:true});}
+  else if(chap&&VOCAB[chap]){startDict(chap);}
+  else if(list.length){startDict(null,list);}
+}
+
+function studyRandom(){
+  const all=Object.values(VOCAB).flat();
+  if(!all.length)return;
+  startStudy('R100',shuffle(all).slice(0,100));
+}
+
 // ── AUDIO（发音模块）──
 const AUD_KEY='cet_audio';
 const AURL_KEY='cet_audio_urls';
-let audioSettings=Object.assign({auto:false,rate:1,rep:1,gap:2,voice:'tts',accent:'gb'},getLS(AUD_KEY));
+let audioSettings=Object.assign({auto:false,rate:1,rep:1,gap:2,voice:'tts',accent:'gb',dwell:3},getLS(AUD_KEY));
 let audioUrls=getLS(AURL_KEY);
 let voices=[],voicesLoaded=false,badVoices=new Set(),ttsHintShown=false;
 let blockTimer=null,blockRunning=false,speakingRow=-1,audioEl=null,speakSeq=0;
@@ -1256,10 +1495,12 @@ function ttsText(w){
   return t.replace(/\ba\b/gi,m=>m==='A'?'A':'uh');
 }
 
-function ttsPlay(text,rate){
+function ttsPlay(text,rate,alive){
   return new Promise(res=>{
+    if(alive&&!alive()){res(false);return;}
     if(!('speechSynthesis'in window)){res(false);return;}
     waitVoices(1200).then(()=>{
+      if(alive&&!alive()){res(false);return;}
       const t=ttsText(text);
       const sp=rate||audioSettings.rate;
       // Chrome 等浏览器可能返回空语音列表，或只有 Google 联网语音（localService=false）
@@ -1271,6 +1512,7 @@ function ttsPlay(text,rate){
       let resolved=false,started=false,silentTimer=null;
       const done=ok=>{if(resolved)return;resolved=true;if(silentTimer){clearTimeout(silentTimer);silentTimer=null;}res(ok);};
       const speakAt=idx=>{
+        if(alive&&!alive()){done(false);return;}
         // 跳过已确认失败的语音；idx 越界时尝试浏览器默认语音（v=null），仍失败则放弃
         if(idx>candidates.length){done(false);return;}
         while(idx<candidates.length&&badVoices.has(candidates[idx].name))idx++;
@@ -1286,19 +1528,23 @@ function ttsPlay(text,rate){
         u.onerror=()=>{if(!started){if(v)badVoices.add(v.name);speakAt(idx+1);}else{done(false);}};
         speechSynthesis.speak(u);
         // 静默失败检测：2.5s 未开始发声则换下一个语音
-        silentTimer=setTimeout(()=>{if(!started){if(v)badVoices.add(v.name);speakAt(idx+1);}},2500);
+        silentTimer=setTimeout(()=>{
+          if(alive&&!alive()){done(false);return;}
+          if(!started){if(v)badVoices.add(v.name);speakAt(idx+1);}
+        },2500);
       };
       // Chrome 已知问题：cancel() 后立即 speak() 可能丢语音，稍等再播
       setTimeout(()=>speakAt(0),60);
       // 兜底：单次发音超过 20s（极慢语速的长短语）也按成功处理，避免连播卡住
-      setTimeout(()=>done(true),20000);
+      setTimeout(()=>{if(alive&&!alive()){done(false);return;}done(true);},20000);
     });
   });
 }
 
 // 音频兜底：用在线词典 mp3 直接播放（不依赖 speechSynthesis），优先有道英音，失败再试 Google 英音
-function ttsAudio(text){
+function ttsAudio(text,alive){
   return new Promise(res=>{
+    if(alive&&!alive()){res(false);return;}
     const srcs=[
       'https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type='+(audioSettings.accent==='us'?'1':'2'),
       'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en-gb&q='+encodeURIComponent(text),
@@ -1306,6 +1552,7 @@ function ttsAudio(text){
     let i=0,done=false;
     const finish=ok=>{if(done)return;done=true;res(ok);};
     const tryNext=()=>{
+      if(alive&&!alive()){finish(false);return;}
       if(i>=srcs.length){finish(false);return;}
       const a=new Audio(srcs[i++]);
       const to=setTimeout(()=>{a.pause();tryNext();},8000);
@@ -1317,9 +1564,10 @@ function ttsAudio(text){
   });
 }
 
-async function ttsChain(text,rate){
-  if(await ttsPlay(text,rate))return true;
-  return ttsAudio(text);
+async function ttsChain(text,rate,alive){
+  if(await ttsPlay(text,rate,alive))return true;
+  if(alive&&!alive())return false;
+  return ttsAudio(text,alive);
 }
 
 function testVoice(){
@@ -1355,16 +1603,18 @@ function fetchRealUrl(w){
     .finally(()=>{if(timer)clearTimeout(timer);});
 }
 
-function playWordAudio(text,rate){
+function playWordAudio(text,rate,alive){
   return new Promise(res=>{
+    if(alive&&!alive()){res(false);return;}
     const single=!/[\s]/.test(text)&&/^[A-Za-z'’-]+$/.test(text);
     const useReal=audioSettings.voice==='real'&&single;
-    const fallback=()=>ttsChain(text,rate).then(res);
+    const fallback=()=>ttsChain(text,rate,alive).then(res);
     const done=()=>res(true);
     if(!useReal){fallback();return;}
     if(audioUrls[text]){playAudioUrl(audioUrls[text],done,fallback);return;}
     if(!realOk){fallback();return;}
     fetchRealUrl(text).then(url=>{
+      if(alive&&!alive()){res(false);return;}
       if(url){try{audioUrls[text]=url;setLS(AURL_KEY,audioUrls);}catch(e){}}
       url?playAudioUrl(url,done,fallback):fallback();
     });
@@ -1502,8 +1752,9 @@ function initAudioSettingsUI(){
   setSeg('seg-gap',audioSettings.gap);
   setSeg('seg-voice',audioSettings.voice);
   setSeg('seg-accent',audioSettings.accent||'gb');
+  setSeg('seg-dwell',audioSettings.dwell||3);
   document.getElementById('btn-auto').classList.toggle('on',audioSettings.auto);
-  [['seg-rate','rate'],['seg-rep','rep'],['seg-gap','gap'],['seg-voice','voice'],['seg-accent','accent']].forEach(([id,key])=>{
+  [['seg-rate','rate'],['seg-rep','rep'],['seg-gap','gap'],['seg-voice','voice'],['seg-accent','accent'],['seg-dwell','dwell']].forEach(([id,key])=>{
     const seg=document.getElementById(id);
     seg.querySelectorAll('button').forEach(b=>{
       b.addEventListener('click',()=>{
@@ -1520,7 +1771,18 @@ function saveAudioSettings(){setLS(AUD_KEY,audioSettings);}
 
 // close on Escape / F2 播放当前词 / 点击外部关闭设置
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeModal();document.getElementById('settings-pop').classList.remove('on');}
+  const onStudy=document.getElementById('sc-study').classList.contains('on');
+  if(e.key==='Escape'){
+    closeModal();document.getElementById('settings-pop').classList.remove('on');
+    if(onStudy){e.preventDefault();studyBack();return;}
+  }
+  if(onStudy){
+    if(e.key===' '){e.preventDefault();toggleStudyAuto();}
+    else if(e.key==='ArrowLeft'){e.preventDefault();studyJump(studyIdx-1);}
+    else if(e.key==='ArrowRight'){e.preventDefault();studyJump(studyIdx+1);}
+    else if(e.key==='r'||e.key==='R'){e.preventDefault();studyReplay();}
+    return;
+  }
   if(e.key==='F2'&&document.getElementById('sc-dict').classList.contains('on')){
     e.preventDefault();playActiveWord();
   }
